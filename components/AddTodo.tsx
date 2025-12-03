@@ -18,12 +18,12 @@ export default function AddTodo({ onAdd }: Props) {
     <View style={styles.row}>
       <TextInput
         style={styles.input}
-        placeholder="Enter task"
+        placeholder="Add New Task"
         value={text}
         onChangeText={setText}
       />
       <TouchableOpacity onPress={handleSave}>
-        <Text style={styles.saveText}>Save</Text>
+        <Text style={styles.saveText}>Add</Text>
       </TouchableOpacity>
     </View>
   );
@@ -43,7 +43,11 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   saveText: {
-    color: "#007AFF",
+    backgroundColor: "green",
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 9,
+    color: "#fefefeff",
     fontSize: 16,
     fontWeight: "500",
   },

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import {
   StyleSheet,
   Text,
@@ -6,101 +6,52 @@ import {
   FlatList,
   ListRenderItem,
 } from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+
 import AddTodo from "./components/AddTodo";
 import Row from "./components/Row";
-
-type Todo = {
-  id: string;
-  text: string;
-  done: boolean;
-};
-
-const STORAGE_KEY = "@todos";
+import { useTodos, Todo } from "./hooks/useTodos";
 
 export default function App() {
-  const [todos, setTodos] = useState<Todo[]>([]);
-
-  useEffect(() => {
-    const loadTodos = async () => {
-      try {
-        const saved = await AsyncStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          setTodos(JSON.parse(saved));
-        }
-      } catch (error) {
-        console.log("Error loading todos", error);
-      }
-    };
-
-    loadTodos();
-  }, []);
-
-  const saveTodos = async (items: Todo[]) => {
-    try {
-      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-    } catch (error) {
-      console.log("Error saving todos", error);
-    }
-  };
-
-  const addTodo = (text: string) => {
-    if (!text.trim()) return;
-
-    const newTodo: Todo = {
-      id: Date.now().toString(),
-      text: text.trim(),
-      done: false,
-    };
-
-    const updated = [...todos, newTodo];
-    setTodos(updated);
-    saveTodos(updated);
-  };
-
-  const toggleTodo = (id: string) => {
-    const updated = todos.map((todo) =>
-      todo.id === id ? { ...todo, done: !todo.done } : todo
-    );
-
-    setTodos(updated);
-    saveTodos(updated);
-  };
-
-  const clearTodos = async () => {
-    const empty: Todo[] = [];
-    setTodos(empty);
-    saveTodos(empty);
-    await AsyncStorage.removeItem(STORAGE_KEY);
-    console.log("Storage cleared");
-  };
+  const {
+    todos,
+    handleAddTodo,
+    handleToggleTodo,
+    handleRemoveTodo,
+    handleClearTodos,
+  } = useTodos();
 
   const renderItem: ListRenderItem<Todo> = ({ item }) => (
-    <Row item={item} onToggle={toggleTodo} />
+    <Row item={item} onToggle={handleToggleTodo} onRemove={handleRemoveTodo} />
   );
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title} onLongPress={clearTodos}>
+      <Text style={styles.title} onLongPress={handleClearTodos}>
         Todo list
       </Text>
-      <AddTodo onAdd={addTodo} />
+
+      <AddTodo onAdd={handleAddTodo} />
+
       <FlatList
         data={todos}
         renderItem={renderItem}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContent}
       />
-      <Text style={styles.floatingHint}>
-        Long press title to clear list
-      </Text>
+
+      <View style={styles.hintBox}>
+        <Text style={styles.hintTitle}>Hints</Text>
+        <Text style={styles.hintText}>• Tap a task to mark it done/undone</Text>
+        <Text style={styles.hintText}>• Long press a task to remove it</Text>
+        <Text style={styles.hintText}>• Long press the title to clear the list</Text>
+      </View>
     </View>
   );
 }
 
-
 const styles = StyleSheet.create({
   container: {
+    backgroundColor: "#f0cea9db",
     flex: 1,
     marginTop: 50,
     paddingHorizontal: 16,
@@ -113,16 +64,34 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingVertical: 8,
+    gap: 4,
   },
-
-  floatingHint: {
-  position: "absolute",
-  bottom: 20,
-  left: 0,
-  right: 0,
-  textAlign: "center",
-  fontSize: 12,
-  color: "#666",
+  hintBox: {
+  backgroundColor: "#f2f0e9",
+  padding: 12,
+  borderRadius: 8,
+  marginBottom: 100,
+  alignSelf: "center",
+  width: "90%",
+  elevation: 1,        
+  shadowColor: "#000", 
+  shadowOpacity: 0.1,
+  shadowRadius: 4,
+  shadowOffset: { width: 0, height: 2 },
 },
 
+hintTitle: {
+  fontSize: 14,
+  fontWeight: "600",
+  marginBottom: 6,
+  textAlign: "center",
+  color: "#333",
+},
+
+hintText: {
+  fontSize: 12,
+  color: "#555",
+  marginBottom: 2,
+  textAlign: "center",
+},
 });
